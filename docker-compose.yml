@@ -1,0 +1,29 @@
+services:
+  crawler-agent:
+    image: fabiocaffarello/crawler-agent:latest
+    container_name: crawler-agent
+    environment:
+      - LOG_LEVEL=debug
+      - TOR_HOST=tor-proxy
+      - TOR_PORT=3128
+    volumes:
+      - ./tests/debug:/app/debug
+    networks:
+      - crawler-agent-network
+  tor-proxy:
+    container_name: tor-proxy
+    image: zhaowde/rotating-tor-http-proxy:latest
+    ports:
+      # http proxy
+      - 3128:3128
+      # proxy stats http://localhost:4444/haproxy?stats
+      - 4444:4444
+    environment:
+      - TOR_INSTANCES=15
+      - TOR_REBUILD_INTERVAL=600
+    networks:
+      - crawler-agent-network
+networks:
+  crawler-agent-network:
+    name: crawler-agent-network
+    driver: bridge
